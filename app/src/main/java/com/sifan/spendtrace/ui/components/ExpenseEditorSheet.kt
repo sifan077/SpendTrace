@@ -450,7 +450,8 @@ private fun AmountInput(
 /**
  * 内置数字键盘：免去唤起系统输入法，直接完成金额输入与保存。
  *
- * 布局为 4 行 4 列，最后一行的「保存」占据半行宽度，与表单保存逻辑一致。
+ * 布局为 4 行 4 列，数字按手机拨号键盘排列（1 在左上角），
+ * 最后一行的「保存」占据半行宽度，与表单保存逻辑一致。
  */
 @Composable
 private fun AmountKeypad(
@@ -462,9 +463,9 @@ private fun AmountKeypad(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            KeypadKey("7", onClick = { onDigit("7") }, modifier = Modifier.weight(1f))
-            KeypadKey("8", onClick = { onDigit("8") }, modifier = Modifier.weight(1f))
-            KeypadKey("9", onClick = { onDigit("9") }, modifier = Modifier.weight(1f))
+            KeypadKey("1", onClick = { onDigit("1") }, modifier = Modifier.weight(1f))
+            KeypadKey("2", onClick = { onDigit("2") }, modifier = Modifier.weight(1f))
+            KeypadKey("3", onClick = { onDigit("3") }, modifier = Modifier.weight(1f))
             KeypadKey(
                 "⌫",
                 onClick = onBackspace,
@@ -484,9 +485,9 @@ private fun AmountKeypad(
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            KeypadKey("1", onClick = { onDigit("1") }, modifier = Modifier.weight(1f))
-            KeypadKey("2", onClick = { onDigit("2") }, modifier = Modifier.weight(1f))
-            KeypadKey("3", onClick = { onDigit("3") }, modifier = Modifier.weight(1f))
+            KeypadKey("7", onClick = { onDigit("7") }, modifier = Modifier.weight(1f))
+            KeypadKey("8", onClick = { onDigit("8") }, modifier = Modifier.weight(1f))
+            KeypadKey("9", onClick = { onDigit("9") }, modifier = Modifier.weight(1f))
             KeypadKey(".", onClick = { onDigit(".") }, modifier = Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
