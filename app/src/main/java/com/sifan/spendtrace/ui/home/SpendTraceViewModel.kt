@@ -47,6 +47,7 @@ data class HomeUiState(
     val expenseCount: Int = 0,
     val groups: List<ExpenseDayGroup> = emptyList(),
     val categoryTotals: List<CategoryTotal> = emptyList(),
+    val selectedCategoryId: Long? = null,
     val error: String? = null,
 ) {
     val isEmpty: Boolean
@@ -74,6 +75,7 @@ class SpendTraceViewModel(
         get() = LocalDate.now(clock.withZone(zoneId))
 
     private val selectedMonth = MutableStateFlow(YearMonth.now(clock.withZone(zoneId)))
+    private val selectedCategoryId = MutableStateFlow<Long?>(null)
     private val retryTick = MutableStateFlow(0)
     private val _isSaving = MutableStateFlow(false)
     private val _lastCategoryId = MutableStateFlow(preferences.lastCategoryId())
@@ -102,7 +104,7 @@ class SpendTraceViewModel(
         }
 
     val uiState: StateFlow<HomeUiState> =
-        combine(selectedMonth, monthExpenses) { month, result ->
+        combine(selectedMonth, monthExpenses, selectedCategoryId) { month, result, categoryId ->
             val currentDay = today
             val isCurrentMonth = month == YearMonth.from(currentDay)
             val expenses = result.getOrNull()
@@ -111,10 +113,16 @@ class SpendTraceViewModel(
                     month = month,
                     isCurrentMonth = isCurrentMonth,
                     loading = false,
+                    selectedCategoryId = categoryId,
                     error = result.exceptionOrNull()?.message ?: "数据库读取失败",
                 )
             } else {
                 val total = ExpenseStats.total(expenses)
+                val visibleExpenses = if (categoryId == null) {
+                    expenses
+                } else {
+                    expenses.filter { it.category.id == categoryId }
+                }
                 HomeUiState(
                     month = month,
                     isCurrentMonth = isCurrentMonth,
@@ -127,8 +135,9 @@ class SpendTraceViewModel(
                     },
                     dailyAverageMinor = ExpenseStats.dailyAverage(total, month, currentDay),
                     expenseCount = expenses.size,
-                    groups = ExpenseStats.groupByDay(expenses, zoneId),
+                    groups = ExpenseStats.groupByDay(visibleExpenses, zoneId),
                     categoryTotals = ExpenseStats.categoryTotals(expenses),
+                    selectedCategoryId = categoryId,
                 )
             }
         }.stateIn(
@@ -152,6 +161,11 @@ class SpendTraceViewModel(
 
     fun retry() {
         retryTick.update { it + 1 }
+    }
+
+    /** 按分类查看；[categoryId] 为 null 表示全部分类。 */
+    fun selectCategory(categoryId: Long?) {
+        selectedCategoryId.value = categoryId
     }
 
     fun setThemeMode(mode: ThemeMode) {

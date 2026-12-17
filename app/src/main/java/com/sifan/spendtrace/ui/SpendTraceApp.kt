@@ -153,10 +153,12 @@ fun SpendTraceApp(
             when (selectedTab) {
                 TAB_HOME -> HomeScreen(
                     uiState = uiState,
+                    categories = categories,
                     onSettingsClick = { selectedTab = TAB_SETTINGS },
                     onPreviousMonth = viewModel::selectPreviousMonth,
                     onNextMonth = viewModel::selectNextMonth,
                     onBackToCurrentMonth = viewModel::goToCurrentMonth,
+                    onCategorySelected = viewModel::selectCategory,
                     onExpenseClick = { expense -> editorKey = expense.id },
                     onDeleteExpense = viewModel::deleteExpense,
                     onRetry = viewModel::retry,

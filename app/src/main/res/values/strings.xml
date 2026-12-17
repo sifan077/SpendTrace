@@ -22,6 +22,11 @@
     <string name="next_month">下个月</string>
     <string name="back_to_current_month">本月</string>
 
+    <!-- 筛选 -->
+    <string name="filter_all_categories">全部</string>
+    <string name="empty_filter_title">没有符合条件的记录</string>
+    <string name="empty_filter_desc">换个分类试试</string>
+
     <!-- 空状态 -->
     <string name="empty_title">这个月还没有记录</string>
     <string name="empty_desc">点击右下角「记一笔」开始记录</string>

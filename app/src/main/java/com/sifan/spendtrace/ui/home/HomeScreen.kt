@@ -32,9 +32,11 @@ import androidx.compose.ui.unit.sp
 import com.sifan.spendtrace.R
 import com.sifan.spendtrace.core.DateFormats
 import com.sifan.spendtrace.core.Money
+import com.sifan.spendtrace.data.model.Category
 import com.sifan.spendtrace.data.model.Expense
 import com.sifan.spendtrace.domain.ExpenseDayGroup
 import com.sifan.spendtrace.ui.components.BrandHeader
+import com.sifan.spendtrace.ui.components.CategoryFilterBar
 import com.sifan.spendtrace.ui.components.CategoryIcon
 import com.sifan.spendtrace.ui.components.DeleteExpenseDialog
 import com.sifan.spendtrace.ui.components.EmptyState
@@ -48,10 +50,12 @@ import java.time.LocalDate
 @Composable
 fun HomeScreen(
     uiState: HomeUiState,
+    categories: List<Category>,
     onSettingsClick: () -> Unit,
     onPreviousMonth: () -> Unit,
     onNextMonth: () -> Unit,
     onBackToCurrentMonth: () -> Unit,
+    onCategorySelected: (Long?) -> Unit,
     onExpenseClick: (Expense) -> Unit,
     onDeleteExpense: (Long) -> Unit,
     onRetry: () -> Unit,
@@ -101,6 +105,15 @@ fun HomeScreen(
             Spacer(Modifier.height(2.dp))
         }
 
+        item(key = "filter") {
+            Spacer(Modifier.height(10.dp))
+            CategoryFilterBar(
+                categories = categories,
+                selectedCategoryId = uiState.selectedCategoryId,
+                onCategorySelected = onCategorySelected,
+            )
+        }
+
         when {
             uiState.loading -> item(key = "loading") { LoadingBlock() }
 
@@ -109,14 +122,21 @@ fun HomeScreen(
             }
 
             uiState.isEmpty -> item(key = "empty") {
-                EmptyState(
-                    title = stringResource(
-                        if (uiState.isCurrentMonth) R.string.empty_title else R.string.empty_title_past_month
-                    ),
-                    description = stringResource(
-                        if (uiState.isCurrentMonth) R.string.empty_desc else R.string.empty_desc_past_month
-                    ),
-                )
+                if (uiState.selectedCategoryId != null) {
+                    EmptyState(
+                        title = stringResource(R.string.empty_filter_title),
+                        description = stringResource(R.string.empty_filter_desc),
+                    )
+                } else {
+                    EmptyState(
+                        title = stringResource(
+                            if (uiState.isCurrentMonth) R.string.empty_title else R.string.empty_title_past_month
+                        ),
+                        description = stringResource(
+                            if (uiState.isCurrentMonth) R.string.empty_desc else R.string.empty_desc_past_month
+                        ),
+                    )
+                }
             }
 
             else -> uiState.groups.forEach { group ->
